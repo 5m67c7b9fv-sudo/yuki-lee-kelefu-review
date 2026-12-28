@@ -22,7 +22,7 @@
          沒人打開的 sessionStorage 開關擋住，永遠不還原）；
          超過 30 分鐘才進記住的學生聖誕樹重新選。
          Muse 空間版是佔位字（非數字），檢查不會啟動。 -->
-    <meta name="kelefu-build-version" content="1798432936790" />
+    <meta name="kelefu-build-version" content="1798433774960" />
     <script>
       /* ============================================================
          ★ 預覽／測試入口（2026-12-27 Yuki「現在先解決後台擋住
@@ -111,7 +111,7 @@
     <script>
       (function () {
         if (window.__KELEFU_PREVIEW__) return; // 預覽／截圖時不自動更新重載
-        var CURRENT = "1798432936790";
+        var CURRENT = "1798433774960";
         if (!/^\d+$/.test(CURRENT)) return; // 空間版／未打包：不檢查
         if (!/^https?:$/.test(location.protocol)) return;
         if (window.top !== window.self) return; // 只在家長直接打開時檢查
@@ -1208,22 +1208,72 @@
           font-size: 11px !important;
           column-gap: 2px;
         }
-        /* 單元目錄：標題欄放寬，少折行 */
-        div[role="dialog"][aria-label="單元目錄"] { padding: 12px; }
+        /* 單元目錄手機版重排（Yuki 2026-12-28 手機截圖：
+           「手機版的目錄也太亂了吧！」）。
+           原因查明：每一列原本是 flex 換行，單元、標題、
+           ★問★彈★連、課本頁數四塊擠同一行；星星和頁數
+           不縮小，標題只剩約 90px 寬，含注音的樂理詞
+           一個一個被迫折成三行、「、」單獨一行，星星還
+           貼著標題字重疊，看起來整片亂掉。
+           修法：手機每一列改固定兩行格子，不換行擠壓——
+           第一行「單元N ★」靠左、★問★彈★連和「課本
+           P.…」靠右；第二行標題整行放。標題字 14px
+           （最長的第1單元「中央Do、四分音符、二分
+           音符」整行寬度一行放得下，實測截圖確認），
+           頁數和星星 11.5px，每一列高度一致、上下對齊。
+           鎖住的單元沒有星星那塊，頁數一樣在第一行右邊。
+           平板以上維持原本一列排法，不動。 */
+        div[role="dialog"][aria-label="單元目錄"] { padding: 10px; }
         div[role="dialog"][aria-label="單元目錄"] > div {
           padding-left: 12px;
           padding-right: 12px;
+          max-height: calc(100dvh - 20px);
         }
+        div[role="dialog"][aria-label="單元目錄"] h2 { font-size: 20px; }
+        div[role="dialog"][aria-label="單元目錄"] p {
+          font-size: 12.5px;
+          line-height: 1.45;
+        }
+        div[role="dialog"][aria-label="單元目錄"] ul { gap: 6px; }
         div[role="dialog"][aria-label="單元目錄"] li button {
-          padding: 6px 10px;
-          column-gap: 6px;
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr) auto;
+          grid-template-areas:
+            "unit stars pages"
+            "title title title";
+          align-items: center;
+          column-gap: 8px;
+          row-gap: 1px;
+          min-height: 58px;
+          padding: 7px 12px;
         }
-        div[role="dialog"][aria-label="單元目錄"] li button > span:nth-child(2) {
-          min-width: 0;
-          font-size: 13px;
-        }
+        /* 第一行左：單元N ★ */
         div[role="dialog"][aria-label="單元目錄"] li button > span:first-child {
+          grid-area: unit;
           font-size: 13px;
+          white-space: nowrap;
+        }
+        /* 第二行左：標題整行，不被星星和頁數擠窄 */
+        div[role="dialog"][aria-label="單元目錄"] li button > span:nth-child(2) {
+          grid-area: title;
+          min-width: 0;
+          font-size: 14px;
+          line-height: 1.4;
+          text-align: left;
+        }
+        /* 第一行中靠右：★問 ★彈 ★連（鎖住的單元沒有這塊） */
+        div[role="dialog"][aria-label="單元目錄"] li button > span:nth-child(3):not(:last-child) {
+          grid-area: stars;
+          justify-self: end;
+          font-size: 11.5px;
+          white-space: nowrap;
+        }
+        /* 第一行右：課本頁數 */
+        div[role="dialog"][aria-label="單元目錄"] li button > span:last-child {
+          grid-area: pages;
+          justify-self: end;
+          font-size: 11.5px;
+          white-space: nowrap;
         }
       }
       @media (max-width: 380px) {
